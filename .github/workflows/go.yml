@@ -1,6 +1,6 @@
 name: Go
 
-# Builds and tests the Go library: Ubuntu (apt HDF5) and Windows (MSYS2 MinGW64 HDF5).
+# Builds and tests the Go library: Ubuntu (apt HDF5) and Windows (MSYS2 UCRT64 HDF5).
 
 on:
   workflow_dispatch:
@@ -44,24 +44,24 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq libhdf5-dev pkg-config
 
-      # MSYS2 MINGW64 provides MinGW-compatible HDF5 headers, .a, .dll, and pkg-config.
-      - name: Install MSYS2 MinGW64 HDF5 (Windows)
+      # MSYS2 UCRT64 provides HDF5 headers, libraries, and GCC.
+      - name: Install MSYS2 UCRT64 HDF5 (Windows)
         if: runner.os == 'Windows'
         uses: msys2/setup-msys2@v2
         with:
-          msystem: MINGW64
+          msystem: UCRT64
           update: false
           path-type: inherit
           install: >-
-            mingw-w64-x86_64-gcc
-            mingw-w64-x86_64-hdf5
-            mingw-w64-x86_64-pkg-config
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-hdf5
+            mingw-w64-ucrt-x86_64-pkg-config
 
-      # Adds the actual MSYS2 mingw64/bin to Windows PATH for subsequent steps (HDF5 DLLs).
-      - name: Add MSYS2 MinGW64 bin to PATH (Windows)
+      # Adds the actual MSYS2 ucrt64/bin to Windows PATH for subsequent steps (HDF5 DLLs).
+      - name: Add MSYS2 UCRT64 bin to PATH (Windows)
         if: runner.os == 'Windows'
         shell: msys2 {0}
-        run: echo "$(cygpath -w /mingw64/bin)" >> "$GITHUB_PATH"
+        run: echo "$(cygpath -w /ucrt64/bin)" >> "$GITHUB_PATH"
 
       - name: Proto gate (CGo dense attrs, Linux)
         if: runner.os == 'Linux'
@@ -81,7 +81,7 @@ jobs:
         shell: msys2 {0}
         run: |
           export CGO_ENABLED=1
-          export CC=$(cygpath -w /mingw64/bin/gcc.exe)
-          export CXX=$(cygpath -w /mingw64/bin/g++.exe)
+          export CC=$(cygpath -w /ucrt64/bin/gcc.exe)
+          export CXX=$(cygpath -w /ucrt64/bin/g++.exe)
           cd go
           go test ./... -count=1
