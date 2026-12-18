@@ -6,7 +6,7 @@
 |---|---|
 | **HDF5** | **CGo → system `libhdf5`** via [`go/internal/h5c`](../go/internal/h5c) |
 | **Why not scigolib** | Pure-Go `scigolib/hdf5` cannot read **dense attribute storage** (>8 attrs) as written by h5py / production exporters. Proto5 audit: 16/22 groups unreadable. |
-| **CI** | Ubuntu `libhdf5-dev` ([`.github/workflows/go.yml`](../.github/workflows/go.yml)); Windows deferred (§5.14) |
+| **CI** | Ubuntu `libhdf5-dev`; Windows MSYS2 UCRT64 HDF5 ([`.github/workflows/go.yml`](../.github/workflows/go.yml)) |
 | **Module** | `machine-config-go` in `go/` |
 | **Facade** | `capabilities` package — open/get/set with `SetMode` (save awaits writer §5.7) |
 
@@ -79,7 +79,7 @@ cd go && CGO_ENABLED=1 go test ./... -count=1
 ```
 
 ```powershell
-# PowerShell (Windows — requires MSYS2 MinGW64 HDF5; see go.yml for full env setup)
+# PowerShell (Windows — requires MSYS2 UCRT64 GCC and HDF5; see go.yml for full env setup)
 Push-Location go
 $env:CGO_ENABLED = '1'
 go test ./... -count=1

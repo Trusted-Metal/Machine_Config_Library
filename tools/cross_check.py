@@ -123,7 +123,7 @@ RUNNERS: dict[str, Callable[[Path], list[str]]] = {
     "rust":   lambda fix: [str(_rust_bin()), "export-json", str(fix)],
     "nodejs": lambda fix: ["node", str(REPO / "nodejs/dist/cli.js"), "export-json", str(fix)],
     "cpp":    lambda fix: [str(_cpp_bin()), "export-json", str(fix)],
-    # Go: CGo + libhdf5 (Linux via apt, Windows via MSYS2 MinGW64).
+    # Go: CGo + libhdf5 (Linux via apt, Windows via MSYS2 UCRT64).
     # Binary built by cross_check.yml before phases run.
     "go":     lambda fix: [str(_go_bin()), "export-json", str(fix)],
 }

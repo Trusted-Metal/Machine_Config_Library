@@ -91,7 +91,7 @@ jobs:
         working-directory: nodejs
 
       # -----------------------------------------------------------------------
-      # Go  (CGo + libhdf5 — Linux via apt, Windows via MSYS2 MinGW64)
+      # Go  (CGo + libhdf5 — Linux via apt, Windows via MSYS2 UCRT64)
       # libhdf5-dev is already installed for Rust on Linux.
       # -----------------------------------------------------------------------
       - name: Set up Go
@@ -100,26 +100,27 @@ jobs:
           go-version: "1.24.x"
           cache-dependency-path: go/go.sum
 
-      # MSYS2 MINGW64 provides MinGW-compatible HDF5 + pkg-config for CGo on Windows.
-      - name: Install MSYS2 MinGW64 HDF5 (Windows, Go CGo)
+      # MSYS2 UCRT64 provides GCC and HDF5 for CGo on Windows.
+      - name: Install MSYS2 UCRT64 HDF5 (Windows, Go CGo)
         if: runner.os == 'Windows'
         uses: msys2/setup-msys2@v2
         with:
-          msystem: MINGW64
+          msystem: UCRT64
           update: false
           path-type: inherit
           install: >-
-            mingw-w64-x86_64-gcc
-            mingw-w64-x86_64-hdf5
-            mingw-w64-x86_64-pkg-config
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-hdf5
+            mingw-w64-ucrt-x86_64-pkg-config
 
-      # Adds the actual MSYS2 mingw64/bin to Windows PATH for subsequent steps (HDF5 DLLs).
-      - name: Add MSYS2 MinGW64 bin to PATH (Windows, Go runtime DLLs)
+      # Adds the actual MSYS2 ucrt64/bin to Windows PATH for subsequent steps (HDF5 DLLs).
+      - name: Add MSYS2 UCRT64 bin to PATH (Windows, Go runtime DLLs)
         if: runner.os == 'Windows'
         shell: msys2 {0}
-        run: echo "$(cygpath -w /mingw64/bin)" >> "$GITHUB_PATH"
+        run: echo "$(cygpath -w /ucrt64/bin)" >> "$GITHUB_PATH"
 
       - name: Build Go CLI binary (Linux)
+        id: build_go_linux
         if: runner.os == 'Linux'
         run: |
           mkdir -p bin
@@ -130,13 +131,14 @@ jobs:
       # set by the MSYS2 shell.  cygpath -w converts the POSIX path to a Windows path that
       # go.exe can exec directly, regardless of where setup-msys2 installed MSYS2.
       - name: Build Go CLI binary (Windows)
+        id: build_go_windows
         if: runner.os == 'Windows'
         shell: msys2 {0}
         run: |
           mkdir -p go/bin
           export CGO_ENABLED=1
-          export CC=$(cygpath -w /mingw64/bin/gcc.exe)
-          export CXX=$(cygpath -w /mingw64/bin/g++.exe)
+          export CC=$(cygpath -w /ucrt64/bin/gcc.exe)
+          export CXX=$(cygpath -w /ucrt64/bin/g++.exe)
           cd go
           go build -o bin/machine-config-cli.exe ./cmd/machine-config-cli/
 
@@ -239,6 +241,7 @@ jobs:
           cmake @cmakeArgs
 
       - name: Build C++ CLI binary
+        id: build_cpp
         run: cmake --build cpp/build --config Release --target machine_config_cli
 
       # -----------------------------------------------------------------------
@@ -290,7 +293,7 @@ jobs:
             > "$RUNNER_TEMP/nodejs_output_xcheck.json"
 
       - name: Export C++ JSON artifact
-        if: always()
+        if: always() && steps.build_cpp.outcome == 'success'
         shell: bash
         run: |
           bin="cpp/build/machine_config_cli"
@@ -298,7 +301,7 @@ jobs:
           "$bin" export-json fixtures/reference_config.h5 > "$RUNNER_TEMP/cpp_output_xcheck.json"
 
       - name: Export Go JSON artifact
-        if: always()
+        if: always() && (steps.build_go_linux.outcome == 'success' || steps.build_go_windows.outcome == 'success')
         shell: bash
         run: |
           bin="go/bin/machine-config-cli"
