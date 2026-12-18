@@ -1,3 +1,10 @@
+## [1.0.0-rc.3](https://github.com/Trusted-Metal/Machine_Config_Library/compare/v1.0.0-rc.2...v1.0.0-rc.3) (2026-12-18)
+
+### Bug Fixes
+
+* **ci:** use UCRT64 for Windows HDF5 ([5534853](https://github.com/Trusted-Metal/Machine_Config_Library/commit/5534853d7a56d86bb17100a82f2b4740d8a0f8ac))
+* update vulnerable development dependencies ([302a68d](https://github.com/Trusted-Metal/Machine_Config_Library/commit/302a68d61f9df51d98a333b0580096280d3c8b31))
+
 ## [1.0.0-rc.2](https://github.com/Trusted-Metal/Machine_Config_Library/compare/v1.0.0-rc.1...v1.0.0-rc.2) (2026-11-13)
 
 ### Features

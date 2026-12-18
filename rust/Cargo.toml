@@ -1,6 +1,6 @@
 [package]
 name = "machine-config"
-version = "1.0.0-rc.2"
+version = "1.0.0-rc.3"
 edition = "2021"
 description = "Machine configuration library for LPBF machine HDF5 files"
 
