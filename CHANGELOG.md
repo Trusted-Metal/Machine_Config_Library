@@ -1,3 +1,9 @@
+## [1.0.0-rc.4](https://github.com/Trusted-Metal/Machine_Config_Library/compare/v1.0.0-rc.3...v1.0.0-rc.4) (2026-12-30)
+
+### Bug Fixes
+
+* **rust:** move the HDF5 binding to hdf5-metno 0.15.5 (RUSTSEC-2026-0719) ([927252f](https://github.com/Trusted-Metal/Machine_Config_Library/commit/927252f8d746f2efd48b16e64aed588566103338))
+
 ## [1.0.0-rc.3](https://github.com/Trusted-Metal/Machine_Config_Library/compare/v1.0.0-rc.2...v1.0.0-rc.3) (2026-12-18)
 
 ### Bug Fixes
