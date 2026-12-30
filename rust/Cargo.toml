@@ -20,8 +20,8 @@ harness = false
 static-hdf5 = ["hdf5-sys/static", "hdf5-sys/zlib"]
 
 [dependencies]
-hdf5        = { package = "hdf5-metno", version = "0.12" }
-hdf5-sys    = { package = "hdf5-metno-sys", version = "0.11" }
+hdf5        = { package = "hdf5-metno", version = "0.15.5" }
+hdf5-sys    = { package = "hdf5-metno-sys", version = "0.12" }
 ndarray     = "0.17"
 serde       = { version = "1", features = ["derive"] }
 serde_json  = { version = "1", features = ["float_roundtrip"] }
